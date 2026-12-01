@@ -5,7 +5,7 @@
  */
 import type { Macros } from './nutrition';
 import { localDate } from './supabase';
-import type { Food, MealEntry } from '@/types/database';
+import type { Food, Habit, MealEntry, ScheduleTask } from '@/types/database';
 
 export const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
 
@@ -28,25 +28,58 @@ export const demoEntries: MealEntry[] = [
   e('5', 'snack', 'Творог 5%', 150, 181, 25.5, 7.5, 4.5, 'barcode'),
 ];
 
-// ─────────── Общее хранилище дневника ───────────
-// Один список на всё приложение: запись, добавленная на экране «Добавить»,
+// ─────────── Общие хранилища ───────────
+// Одно значение на всё приложение: запись, добавленная на экране «Добавить»,
 // сразу видна в «Дневнике». Экраны подписываются через useSyncExternalStore.
-let entries = demoEntries;
-const listeners = new Set<() => void>();
+function createStore<T>(initial: T) {
+  let value = initial;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    update(fn: (prev: T) => T) {
+      value = fn(value); // новый объект/массив → React увидит изменение
+      listeners.forEach((l) => l());
+    },
+    subscribe(l: () => void) {
+      listeners.add(l);
+      return () => {
+        listeners.delete(l);
+      };
+    },
+  };
+}
 
-export const demoDiary = {
-  get: () => entries,
-  update(fn: (prev: MealEntry[]) => MealEntry[]) {
-    entries = fn(entries); // новый массив → React увидит изменение
-    listeners.forEach((l) => l());
-  },
-  subscribe(l: () => void) {
-    listeners.add(l);
-    return () => {
-      listeners.delete(l);
-    };
-  },
-};
+export const demoDiary = createStore<MealEntry[]>(demoEntries);
+
+// ─────────── Привычки (вода — тоже привычка, kind='water') ───────────
+export const demoHabits: Habit[] = [
+  { id: 'h-water', kind: 'water', title: 'Вода', icon: 'droplet', target_value: 2000, unit: 'мл', sort_order: 0 },
+  { id: 'h-vit', kind: 'vitamins', title: 'Витамины', icon: 'pill', target_value: 1, unit: 'раз', sort_order: 1 },
+  { id: 'h-steps', kind: 'steps', title: 'Шаги', icon: 'footprints', target_value: 8000, unit: 'шаги', sort_order: 2 },
+  { id: 'h-sleep', kind: 'sleep', title: 'Сон', icon: 'moon', target_value: 8, unit: 'ч', sort_order: 3 },
+];
+
+/** Значения за день: ключ `${habitId}|${date}` */
+export const demoHabitLogs = createStore<Record<string, number>>({
+  [`h-water|${localDate()}`]: 1250,
+  [`h-steps|${localDate()}`]: 6240,
+  [`h-sleep|${localDate()}`]: 7,
+});
+
+// ─────────── Распорядок дня ───────────
+const everyDay = [1, 2, 3, 4, 5, 6, 7];
+export const demoTasks: ScheduleTask[] = [
+  { id: 't1', title: 'Завтрак', category: 'meal', time_of_day: '08:00', days_of_week: everyDay, one_off_date: null },
+  { id: 't2', title: 'Витамины', category: 'vitamins', time_of_day: '08:15', days_of_week: everyDay, one_off_date: null },
+  { id: 't3', title: 'Обед', category: 'meal', time_of_day: '13:00', days_of_week: everyDay, one_off_date: null },
+  { id: 't4', title: 'Перекус', category: 'meal', time_of_day: '16:30', days_of_week: everyDay, one_off_date: null },
+  { id: 't5', title: 'Тренировка', category: 'workout', time_of_day: '18:30', days_of_week: [1, 3, 5], one_off_date: null },
+  { id: 't6', title: 'Ужин', category: 'meal', time_of_day: '19:30', days_of_week: everyDay, one_off_date: null },
+  { id: 't7', title: 'Отбой', category: 'sleep', time_of_day: '23:00', days_of_week: everyDay, one_off_date: null },
+];
+
+/** Серия дней и опыт (в реальном режиме — таблицы streaks и profiles) */
+export const demoProgress = { streak: 12, xp: 640 };
 
 // ─────────── База продуктов (КБЖУ на 100 г) ───────────
 const f = (id: string, name: string, kcal: number, protein: number, fat: number, carbs: number,

@@ -77,3 +77,27 @@ export interface AiRecipe {
   per_serving: { kcal: number; protein: number; fat: number; carbs: number };
   tags: string[];
 }
+
+export interface Habit {
+  id: string;
+  kind: 'water' | 'steps' | 'sleep' | 'vitamins' | 'custom' | string;
+  title: string;
+  icon: string | null;
+  target_value: number;
+  unit: string | null;
+  sort_order: number;
+}
+
+/** Привычка + значение за выбранный день (из habit_logs) */
+export interface HabitWithValue extends Habit {
+  value: number;
+}
+
+export interface ScheduleTask {
+  id: string;
+  title: string;
+  category: string; // meal | workout | water | vitamins | sleep | other
+  time_of_day: string; // 'HH:MM' или 'HH:MM:SS'
+  days_of_week: number[]; // ISO: 1=Пн … 7=Вс
+  one_off_date: string | null;
+}
