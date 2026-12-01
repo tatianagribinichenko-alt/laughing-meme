@@ -8,7 +8,7 @@ laughing-meme/
 │   │   ├── (auth)/                  # группа без таб-бара
 │   │   │   ├── sign-in.tsx          # вход: Apple / Google / email-ссылка
 │   │   │   └── sign-up.tsx
-│   │   ├── (onboarding)/
+│   │   ├── onboarding/            # не группа: иначе конфликт с (tabs)/index за адрес «/»
 │   │   │   └── index.tsx            # ✅ анкета → расчёт нормы → «твой план готов»
 │   │   ├── (tabs)/                  # 5 вкладок
 │   │   │   ├── _layout.tsx          # ✅ таб-бар

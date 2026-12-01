@@ -60,6 +60,8 @@ npm test                                                # тесты расчё�
 npx expo start                                          # откроется QR для Expo Go / dev build
 ```
 
+**Демо без бэкенда** (тестовые данные, в браузере): `cd mobile && npm run demo` → откроется http://localhost:8081, начни с `/onboarding`.
+
 > Expo Notifications и камера полноценно работают только в **development build**
 > (`npx expo run:ios` / `run:android` или EAS Build), не в Expo Go.
 

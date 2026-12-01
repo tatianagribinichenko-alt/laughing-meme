@@ -8,7 +8,11 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useColorScheme } from 'nativewind';
+import { useColorScheme, cssInterop } from 'nativewind';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+// Сторонние компоненты не понимают className, пока их не зарегистрировать в NativeWind
+cssInterop(SafeAreaView, { className: 'style' });
 import {
   useFonts,
   Manrope_400Regular,
@@ -19,6 +23,7 @@ import {
 } from '@expo-google-fonts/manrope';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { DEMO } from '@/lib/demo';
 
 SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
@@ -34,6 +39,7 @@ export default function RootLayout() {
   const router = useRouter();
 
   useEffect(() => {
+    if (DEMO) return; // в демо Supabase не трогаем
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
@@ -51,9 +57,15 @@ export default function RootLayout() {
     SplashScreen.hideAsync();
     const group = segments[0];
     if (!session && group !== '(auth)') router.replace('/(auth)/sign-in');
-    else if (session && !onboarded && group !== '(onboarding)') router.replace('/(onboarding)');
-    else if (session && onboarded && (group === '(auth)' || group === '(onboarding)')) router.replace('/(tabs)');
+    else if (session && !onboarded && group !== 'onboarding') router.replace('/onboarding');
+    else if (session && onboarded && (group === '(auth)' || group === 'onboarding')) router.replace('/(tabs)');
   }, [session, onboarded, fontsLoaded, segments, router]);
+
+  // Демо-режим: без авторизации, сразу на онбординг
+  useEffect(() => {
+    if (!DEMO || !fontsLoaded) return;
+    SplashScreen.hideAsync();
+  }, [fontsLoaded]);
 
   if (!fontsLoaded) return null;
 

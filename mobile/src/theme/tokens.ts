@@ -6,7 +6,7 @@
  *  цвет строкой в JS: SVG-кольца (stroke), графики, StatusBar, Reanimated.
  *  Значения здесь ДОЛЖНЫ совпадать с global.css.
  */
-import { useColorScheme } from 'nativewind';
+import { useColorScheme } from 'react-native';
 
 export const palette = {
   light: {
@@ -61,6 +61,6 @@ export type ThemeColors = Record<keyof (typeof palette)['light'], string>;
 
 /** Хук: текущая палитра для JS-кода (SVG, графики) */
 export function useThemeColors(): ThemeColors {
-  const { colorScheme } = useColorScheme();
-  return colorScheme === 'dark' ? palette.dark : palette.light;
+  // RN-хук видит и системную тему, и ручную (Appearance.setColorScheme)
+  return useColorScheme() === 'dark' ? palette.dark : palette.light;
 }

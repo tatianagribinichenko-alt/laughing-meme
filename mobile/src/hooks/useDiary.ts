@@ -6,13 +6,42 @@
  * откатывается. Для дневника это критично: пользователь не ждёт спиннер.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+import { useState } from 'react';
+import { supabase, localDate } from '@/lib/supabase';
+import { DEMO, demoEntries, demoState } from '@/lib/demo';
 import { sumMacros, type Macros } from '@/lib/nutrition';
 import type { MealEntry, MealType, NewMealEntry, NutritionTarget } from '@/types/database';
 
 const diaryKey = (date: string) => ['diary', date] as const;
 
+/** Демо: тот же интерфейс, данные в памяти (DEMO — константа, порядок хуков стабилен) */
+function useDiaryDemo(date: string) {
+  const [entries, setEntries] = useState<MealEntry[]>(() =>
+    date === localDate() ? demoEntries.map((e) => ({ ...e, date })) : [],
+  );
+  const byMeal: Record<MealType, MealEntry[]> = { breakfast: [], lunch: [], dinner: [], snack: [] };
+  for (const e of entries) byMeal[e.meal].push(e);
+  return {
+    isLoading: false,
+    byMeal,
+    consumed: sumMacros(entries),
+    target: demoState.target,
+    waterTargetMl: 2000,
+    addEntry: async (entry: NewMealEntry) => {
+      const full = { ...entry, id: String(Date.now()), user_id: 'demo', created_at: '' } as MealEntry;
+      setEntries((p) => [...p, full]);
+      return full;
+    },
+    deleteEntry: (id: string) => setEntries((p) => p.filter((e) => e.id !== id)),
+    refetch: async () => undefined,
+  };
+}
+
 export function useDiary(date: string) {
+  return DEMO ? useDiaryDemo(date) : useDiaryLive(date);
+}
+
+function useDiaryLive(date: string) {
   const qc = useQueryClient();
 
   const entriesQuery = useQuery({

@@ -2,6 +2,7 @@
  * Нижняя навигация: 5 вкладок. Центральная «+» — быстрое добавление
  * (самое частое действие должно быть в один тап большим пальцем).
  */
+import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Home, BookOpen, Plus, Sparkles, CalendarCheck } from 'lucide-react-native';
 import { useThemeColors } from '@/theme/tokens';
@@ -24,7 +25,12 @@ export default function TabsLayout() {
         name="add"
         options={{
           title: '',
-          tabBarIcon: () => <Plus color={c.accentInk} size={28} style={{ backgroundColor: c.accent, borderRadius: 999, padding: 22 }} />,
+          tabBarIcon: () => (
+            // Круг — отдельный View: padding на самой SVG-иконке сжимает её на web
+            <View style={{ backgroundColor: c.accent, borderRadius: 999, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+              <Plus color={c.accentInk} size={26} strokeWidth={2.5} />
+            </View>
+          ),
         }}
       />
       <Tabs.Screen name="coach" options={{ title: 'ИИ-коуч', tabBarIcon: ({ color }) => <Sparkles color={color} size={22} /> }} />

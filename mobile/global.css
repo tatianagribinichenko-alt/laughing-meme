@@ -21,7 +21,22 @@
   --success: 48 164 108;
 }
 
-/* darkMode: 'class' → тема переключается через colorScheme.set('dark' | 'light' | 'system') */
+/* Тёмная тема по системной настройке (режим «Как в системе») */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 11 12 10;
+    --surface: 21 23 20;
+    --surface-2: 32 35 31;
+    --border: 42 45 40;
+    --text: 242 243 238;
+    --text-muted: 154 157 148;
+    --accent-strong: 200 240 74;
+    --danger: 255 99 105;
+    --success: 61 214 140;
+  }
+}
+
+/* Ручное переключение: colorScheme.set('dark') добавляет класс .dark */
 .dark:root {
   --bg: 11 12 10;
   --surface: 21 23 20;

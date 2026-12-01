@@ -11,6 +11,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
+import { DEMO, demoState } from '@/lib/demo';
 import {
   calcTargets, estimateWeeksToGoal,
   type ActivityLevel, type Goal, type Sex, type UserParams,
@@ -109,6 +110,11 @@ export default function Onboarding() {
 
   async function finish() {
     if (!params || !targets) return;
+    if (DEMO) {
+      demoState.target = { kcal: targets.kcal, protein: targets.protein, fat: targets.fat, carbs: targets.carbs };
+      router.replace('/diary');
+      return;
+    }
     const { data: u } = await supabase.auth.getUser();
     const id = u.user!.id;
     const birth = new Date();
@@ -131,7 +137,8 @@ export default function Onboarding() {
   const last = step === steps.length - 1;
 
   return (
-    <SafeAreaView className="flex-1 bg-bg px-5">
+    <SafeAreaView className="flex-1 bg-bg">
+      <View className="flex-1 px-5">
       {/* Прогресс-бар */}
       <View className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
         <View className="h-full bg-accent" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
@@ -153,6 +160,7 @@ export default function Onboarding() {
         >
           <Text className="font-bold text-body text-accent-ink">{last ? 'Начать' : 'Далее'}</Text>
         </Pressable>
+      </View>
       </View>
     </SafeAreaView>
   );
