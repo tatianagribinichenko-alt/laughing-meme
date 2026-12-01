@@ -16,6 +16,8 @@ export interface Food {
   fat: number;
   carbs: number;
   is_dish: boolean;
+  /** Удобные порции из таблицы food_servings: «1 шт = 55 г» */
+  servings?: { label: string; grams: number }[];
 }
 
 export interface MealEntry {

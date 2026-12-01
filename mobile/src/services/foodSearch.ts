@@ -9,20 +9,52 @@
  *     пользователь получит ответ мгновенно из нашей БД.
  */
 import { supabase } from '@/lib/supabase';
+import { DEMO, demoFoods } from '@/lib/demo';
 import type { Food } from '@/types/database';
+
+// Поля продукта + порции из связанной таблицы food_servings (Supabase делает JOIN сам)
+const FOOD_FIELDS = 'id, name, brand, barcode, kcal, protein, fat, carbs, is_dish, servings:food_servings(label, grams)';
 
 export async function searchFoods(query: string, limit = 25): Promise<Food[]> {
   const q = query.trim();
   if (q.length < 2) return [];
+
+  if (DEMO) {
+    const needle = q.toLowerCase();
+    return demoFoods.filter((f) => f.name.toLowerCase().includes(needle)).slice(0, limit);
+  }
+
   // ilike + индекс pg_trgm: «гречк» найдёт «Гречка отварная»
   const { data, error } = await supabase
     .from('foods')
-    .select('id, name, brand, barcode, kcal, protein, fat, carbs, is_dish')
+    .select(FOOD_FIELDS)
     .ilike('name', `%${q}%`)
     .order('verified', { ascending: false })
     .limit(limit);
   if (error) throw error;
   return data as Food[];
+}
+
+/**
+ * Частые продукты — показываем ДО ввода запроса: обычно человек ест
+ * одно и то же, и выбрать из списка быстрее, чем искать.
+ */
+export async function getFrequentFoods(limit = 8): Promise<Food[]> {
+  if (DEMO) return demoFoods.slice(0, limit);
+
+  // Последние записи дневника с привязкой к продукту → уникальные food_id
+  const { data: recent } = await supabase
+    .from('meal_entries')
+    .select('food_id')
+    .not('food_id', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(60);
+  const ids = [...new Set((recent ?? []).map((r) => r.food_id as string))].slice(0, limit);
+  if (!ids.length) return [];
+
+  const { data } = await supabase.from('foods').select(FOOD_FIELDS).in('id', ids);
+  // сохраняем порядок «самые свежие — первыми»
+  return ids.map((id) => (data as Food[] | null)?.find((f) => f.id === id)).filter(Boolean) as Food[];
 }
 
 export async function findByBarcode(barcode: string): Promise<Food | null> {

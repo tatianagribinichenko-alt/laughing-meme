@@ -6,9 +6,9 @@
  * откатывается. Для дневника это критично: пользователь не ждёт спиннер.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { supabase, localDate } from '@/lib/supabase';
-import { DEMO, demoEntries, demoState } from '@/lib/demo';
+import { useSyncExternalStore } from 'react';
+import { supabase } from '@/lib/supabase';
+import { DEMO, demoDiary, demoState } from '@/lib/demo';
 import { sumMacros, type Macros } from '@/lib/nutrition';
 import type { MealEntry, MealType, NewMealEntry, NutritionTarget } from '@/types/database';
 
@@ -16,9 +16,9 @@ const diaryKey = (date: string) => ['diary', date] as const;
 
 /** Демо: тот же интерфейс, данные в памяти (DEMO — константа, порядок хуков стабилен) */
 function useDiaryDemo(date: string) {
-  const [entries, setEntries] = useState<MealEntry[]>(() =>
-    date === localDate() ? demoEntries.map((e) => ({ ...e, date })) : [],
-  );
+  // Подписка на общее хранилище: любой экран видит изменения сразу
+  const all = useSyncExternalStore(demoDiary.subscribe, demoDiary.get);
+  const entries = all.filter((e) => e.date === date);
   const byMeal: Record<MealType, MealEntry[]> = { breakfast: [], lunch: [], dinner: [], snack: [] };
   for (const e of entries) byMeal[e.meal].push(e);
   return {
@@ -29,10 +29,10 @@ function useDiaryDemo(date: string) {
     waterTargetMl: 2000,
     addEntry: async (entry: NewMealEntry) => {
       const full = { ...entry, id: String(Date.now()), user_id: 'demo', created_at: '' } as MealEntry;
-      setEntries((p) => [...p, full]);
+      demoDiary.update((p) => [...p, full]);
       return full;
     },
-    deleteEntry: (id: string) => setEntries((p) => p.filter((e) => e.id !== id)),
+    deleteEntry: (id: string) => demoDiary.update((p) => p.filter((e) => e.id !== id)),
     refetch: async () => undefined,
   };
 }
