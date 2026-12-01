@@ -20,20 +20,12 @@ import { MEAL_LABELS } from '@/components/diary/MealSection';
 import { useDiary } from '@/hooks/useDiary';
 import { localDate } from '@/lib/supabase';
 import { macrosForGrams } from '@/lib/nutrition';
+import { mealByTime } from '@/lib/meals';
 import { getFrequentFoods, searchFoods } from '@/services/foodSearch';
 import { useThemeColors } from '@/theme/tokens';
 import type { Food, MealType } from '@/types/database';
 
 const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
-
-/** Приём пищи по времени: открыл в 13:00 — скорее всего, это обед */
-function mealByTime(d = new Date()): MealType {
-  const h = d.getHours();
-  if (h < 11) return 'breakfast';
-  if (h < 16) return 'lunch';
-  if (h < 21) return 'dinner';
-  return 'snack';
-}
 
 /** Значение, которое обновляется только после паузы в вводе */
 function useDebounced<T>(value: T, ms: number): T {

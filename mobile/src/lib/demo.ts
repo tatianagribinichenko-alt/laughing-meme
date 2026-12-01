@@ -31,7 +31,7 @@ export const demoEntries: MealEntry[] = [
 // ─────────── Общие хранилища ───────────
 // Одно значение на всё приложение: запись, добавленная на экране «Добавить»,
 // сразу видна в «Дневнике». Экраны подписываются через useSyncExternalStore.
-function createStore<T>(initial: T) {
+export function createStore<T>(initial: T) {
   let value = initial;
   const listeners = new Set<() => void>();
   return {
