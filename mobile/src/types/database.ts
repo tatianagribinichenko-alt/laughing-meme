@@ -100,4 +100,5 @@ export interface ScheduleTask {
   time_of_day: string; // 'HH:MM' или 'HH:MM:SS'
   days_of_week: number[]; // ISO: 1=Пн … 7=Вс
   one_off_date: string | null;
+  remind_before_min?: number;
 }

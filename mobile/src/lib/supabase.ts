@@ -23,10 +23,5 @@ export const supabase = createClient(
   },
 );
 
-/** Локальная дата YYYY-MM-DD (toISOString дал бы UTC → «вчера» после полуночи) */
-export function localDate(d = new Date()): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
+// Перенесено в lib/date.ts; реэкспорт — чтобы не менять существующие импорты
+export { localDate } from './date';

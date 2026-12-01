@@ -4,7 +4,7 @@
  * (клиенту, в портфолио, на скриншотах), пока бэкенд не настроен.
  */
 import type { Macros } from './nutrition';
-import { localDate } from './supabase';
+import { localDate, shiftDate } from './date';
 import type { Food, Habit, MealEntry, ScheduleTask } from '@/types/database';
 
 export const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
@@ -59,24 +59,45 @@ export const demoHabits: Habit[] = [
   { id: 'h-sleep', kind: 'sleep', title: 'Сон', icon: 'moon', target_value: 8, unit: 'ч', sort_order: 3 },
 ];
 
-/** Значения за день: ключ `${habitId}|${date}` */
-export const demoHabitLogs = createStore<Record<string, number>>({
-  [`h-water|${localDate()}`]: 1250,
-  [`h-steps|${localDate()}`]: 6240,
-  [`h-sleep|${localDate()}`]: 7,
-});
+/**
+ * Значения за день: ключ `${habitId}|${date}`.
+ * История за 30 дней генерируется детерминированно (одинаково при каждом запуске),
+ * чтобы календарь привычек и серии выглядели правдоподобно.
+ */
+function demoHistory(): Record<string, number> {
+  const today = localDate();
+  const logs: Record<string, number> = {};
+  for (let i = 1; i < 30; i++) {
+    const d = shiftDate(today, -i);
+    logs[`h-water|${d}`] = i % 6 === 4 ? 1500 : 2000 + (i % 3) * 250;
+    logs[`h-vit|${d}`] = i === 9 || i === 17 ? 0 : 1;
+    logs[`h-steps|${d}`] = 5200 + ((i * 1373) % 6000);
+    logs[`h-sleep|${d}`] = 6.5 + (i % 4) * 0.5;
+  }
+  logs[`h-water|${today}`] = 1250;
+  logs[`h-steps|${today}`] = 6240;
+  logs[`h-sleep|${today}`] = 7;
+  return logs;
+}
+export const demoHabitLogs = createStore<Record<string, number>>(demoHistory());
 
 // ─────────── Распорядок дня ───────────
 const everyDay = [1, 2, 3, 4, 5, 6, 7];
-export const demoTasks: ScheduleTask[] = [
-  { id: 't1', title: 'Завтрак', category: 'meal', time_of_day: '08:00', days_of_week: everyDay, one_off_date: null },
-  { id: 't2', title: 'Витамины', category: 'vitamins', time_of_day: '08:15', days_of_week: everyDay, one_off_date: null },
-  { id: 't3', title: 'Обед', category: 'meal', time_of_day: '13:00', days_of_week: everyDay, one_off_date: null },
-  { id: 't4', title: 'Перекус', category: 'meal', time_of_day: '16:30', days_of_week: everyDay, one_off_date: null },
-  { id: 't5', title: 'Тренировка', category: 'workout', time_of_day: '18:30', days_of_week: [1, 3, 5], one_off_date: null },
-  { id: 't6', title: 'Ужин', category: 'meal', time_of_day: '19:30', days_of_week: everyDay, one_off_date: null },
-  { id: 't7', title: 'Отбой', category: 'sleep', time_of_day: '23:00', days_of_week: everyDay, one_off_date: null },
-];
+export const demoTaskStore = createStore<ScheduleTask[]>([
+  { id: 't1', title: 'Завтрак', category: 'meal', time_of_day: '08:00', days_of_week: everyDay, one_off_date: null, remind_before_min: 0 },
+  { id: 't2', title: 'Витамины', category: 'vitamins', time_of_day: '08:15', days_of_week: everyDay, one_off_date: null, remind_before_min: 0 },
+  { id: 't3', title: 'Обед', category: 'meal', time_of_day: '13:00', days_of_week: everyDay, one_off_date: null, remind_before_min: 0 },
+  { id: 't4', title: 'Перекус', category: 'meal', time_of_day: '16:30', days_of_week: everyDay, one_off_date: null, remind_before_min: 0 },
+  { id: 't5', title: 'Тренировка', category: 'workout', time_of_day: '18:30', days_of_week: [1, 3, 5], one_off_date: null, remind_before_min: 0 },
+  { id: 't6', title: 'Ужин', category: 'meal', time_of_day: '19:30', days_of_week: everyDay, one_off_date: null, remind_before_min: 0 },
+  { id: 't7', title: 'Отбой', category: 'sleep', time_of_day: '23:00', days_of_week: everyDay, one_off_date: null, remind_before_min: 0 },
+]);
+
+/** Выполненные задачи: ключ `${taskId}|${date}` */
+export const demoCompletions = createStore<Record<string, boolean>>({
+  [`t1|${localDate()}`]: true,
+  [`t2|${localDate()}`]: true,
+});
 
 /** Серия дней и опыт (в реальном режиме — таблицы streaks и profiles) */
 export const demoProgress = { streak: 12, xp: 640 };
