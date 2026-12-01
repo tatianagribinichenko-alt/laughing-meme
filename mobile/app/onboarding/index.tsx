@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { DEMO, demoState } from '@/lib/demo';
+import { onboardedStore } from '@/lib/session';
 import {
   calcTargets, estimateWeeksToGoal,
   type ActivityLevel, type Goal, type Sex, type UserParams,
@@ -128,8 +129,9 @@ export default function Onboarding() {
     await supabase.from('nutrition_targets').upsert({
       user_id: id, kcal: targets.kcal, protein_g: targets.protein, fat_g: targets.fat,
       carbs_g: targets.carbs, water_ml: targets.waterMl, bmr: targets.bmr, tdee: targets.tdee,
-    });
-    await supabase.from('weight_logs').upsert({ user_id: id, weight_kg: params.weightKg });
+    }, { onConflict: 'user_id,valid_from' }); // повторный онбординг в тот же день — обновить норму
+    await supabase.from('weight_logs').upsert({ user_id: id, weight_kg: params.weightKg }, { onConflict: 'user_id,date' });
+    onboardedStore.update(() => true); // сообщаем layout, что онбординг пройден
     router.replace('/(tabs)');
   }
 

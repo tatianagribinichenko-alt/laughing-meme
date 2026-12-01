@@ -41,6 +41,7 @@ React Native (Expo SDK 58) + Supabase + OpenAI GPT-4o.
 | 6 | Промпты для ИИ | [docs/06-ai-prompts.md](docs/06-ai-prompts.md) |
 | 7 | Код ключевых модулей — путеводитель | [docs/07-code.md](docs/07-code.md) |
 | 8 | Монетизация (freemium) | [docs/08-monetization.md](docs/08-monetization.md) |
+| 9 | **Подключение бэкенда через браузер** | [docs/09-backend-setup.md](docs/09-backend-setup.md) |
 
 ## Быстрый старт
 

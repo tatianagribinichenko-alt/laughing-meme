@@ -4,6 +4,8 @@
  * (клиенту, в портфолио, на скриншотах), пока бэкенд не настроен.
  */
 import type { Macros } from './nutrition';
+import { createStore } from './store';
+export { createStore };
 import { localDate, shiftDate } from './date';
 import type { Food, Habit, MealEntry, ScheduleTask } from '@/types/database';
 
@@ -28,27 +30,7 @@ export const demoEntries: MealEntry[] = [
   e('5', 'snack', 'Творог 5%', 150, 181, 25.5, 7.5, 4.5, 'barcode'),
 ];
 
-// ─────────── Общие хранилища ───────────
-// Одно значение на всё приложение: запись, добавленная на экране «Добавить»,
-// сразу видна в «Дневнике». Экраны подписываются через useSyncExternalStore.
-export function createStore<T>(initial: T) {
-  let value = initial;
-  const listeners = new Set<() => void>();
-  return {
-    get: () => value,
-    update(fn: (prev: T) => T) {
-      value = fn(value); // новый объект/массив → React увидит изменение
-      listeners.forEach((l) => l());
-    },
-    subscribe(l: () => void) {
-      listeners.add(l);
-      return () => {
-        listeners.delete(l);
-      };
-    },
-  };
-}
-
+// ─────────── Общие хранилища (механизм — в lib/store.ts) ───────────
 export const demoDiary = createStore<MealEntry[]>(demoEntries);
 
 // ─────────── Привычки (вода — тоже привычка, kind='water') ───────────

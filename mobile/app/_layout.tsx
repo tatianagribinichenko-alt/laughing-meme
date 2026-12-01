@@ -2,7 +2,7 @@
  * Корневой layout: шрифты, тема, React Query, жесты, редирект по авторизации.
  */
 import '../global.css';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -24,6 +24,7 @@ import {
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { DEMO } from '@/lib/demo';
+import { onboardedStore } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
@@ -33,7 +34,7 @@ export default function RootLayout() {
     Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold,
   });
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [onboarded, setOnboarded] = useState<boolean>(false);
+  const onboarded = useSyncExternalStore(onboardedStore.subscribe, onboardedStore.get);
   const { colorScheme } = useColorScheme();
   const segments = useSegments();
   const router = useRouter();
@@ -46,9 +47,12 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (!session) return;
+    if (!session) {
+      onboardedStore.update(() => undefined);
+      return;
+    }
     supabase.from('profiles').select('onboarded_at').eq('id', session.user.id).single()
-      .then(({ data }) => setOnboarded(!!data?.onboarded_at));
+      .then(({ data }) => onboardedStore.update(() => !!data?.onboarded_at));
   }, [session]);
 
   // Маршрутизация: нет сессии → вход; нет онбординга → онбординг; иначе табы
@@ -56,6 +60,7 @@ export default function RootLayout() {
     if (session === undefined || !fontsLoaded) return;
     SplashScreen.hideAsync();
     const group = segments[0];
+    if (session && onboarded === undefined) return; // профиль ещё грузится — не дёргаем экран
     if (!session && group !== '(auth)') router.replace('/(auth)/sign-in');
     else if (session && !onboarded && group !== 'onboarding') router.replace('/onboarding');
     else if (session && onboarded && (group === '(auth)' || group === 'onboarding')) router.replace('/(tabs)');

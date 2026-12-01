@@ -6,7 +6,7 @@ laughing-meme/
 │   ├── app/                         # ЭКРАНЫ (Expo Router: файл = маршрут)
 │   │   ├── _layout.tsx              # корень: шрифты, тема, React Query, редиректы auth/онбординг
 │   │   ├── (auth)/                  # группа без таб-бара
-│   │   │   ├── sign-in.tsx          # вход: Apple / Google / email-ссылка
+│   │   │   ├── sign-in.tsx          # ✅ вход и регистрация (почта + пароль)
 │   │   │   └── sign-up.tsx
 │   │   ├── onboarding/            # не группа: иначе конфликт с (tabs)/index за адрес «/»
 │   │   │   └── index.tsx            # ✅ анкета → расчёт нормы → «твой план готов»
