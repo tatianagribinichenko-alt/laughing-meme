@@ -1,0 +1,50 @@
+/*
+ * global.css — CSS-переменные тем для NativeWind v4.
+ * Цвета в формате "R G B", чтобы Tailwind мог добавлять прозрачность:
+ * bg-accent/20 → rgb(200 240 74 / 0.2)
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 245 245 242;
+  --surface: 255 255 255;
+  --surface-2: 237 237 232;
+  --border: 226 226 220;
+  --text: 14 15 12;
+  --text-muted: 107 110 102;
+  --accent: 200 240 74;
+  --accent-ink: 14 15 12;
+  --accent-strong: 91 122 0;
+  --danger: 229 72 77;
+  --success: 48 164 108;
+}
+
+/* Тёмная тема по системной настройке (режим «Как в системе») */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 11 12 10;
+    --surface: 21 23 20;
+    --surface-2: 32 35 31;
+    --border: 42 45 40;
+    --text: 242 243 238;
+    --text-muted: 154 157 148;
+    --accent-strong: 200 240 74;
+    --danger: 255 99 105;
+    --success: 61 214 140;
+  }
+}
+
+/* Ручное переключение: colorScheme.set('dark') добавляет класс .dark */
+.dark:root {
+  --bg: 11 12 10;
+  --surface: 21 23 20;
+  --surface-2: 32 35 31;
+  --border: 42 45 40;
+  --text: 242 243 238;
+  --text-muted: 154 157 148;
+  --accent-strong: 200 240 74;
+  --danger: 255 99 105;
+  --success: 61 214 140;
+}
