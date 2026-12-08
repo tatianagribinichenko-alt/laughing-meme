@@ -24,14 +24,20 @@
 1. **Authentication** → **Sign In / Providers** → **Email** — должно быть включено.
 2. Для тестов удобно выключить **Confirm email**: тогда регистрация сразу входит в приложение, без письма. Перед публичным запуском включи обратно.
 
-## Шаг 4. Ключ OpenAI (секретный)
-1. https://platform.openai.com/api-keys → **Create new secret key** → скопируй (`sk-...`).
-   На балансе (Billing) должно быть хотя бы $5.
-2. В Supabase: **Edge Functions** → **Secrets** → **Add new secret**:
-   - Name: `OPENAI_API_KEY`
-   - Value: твой ключ → **Save**.
+## Шаг 4. Ключ ИИ (секретный) — Gemini бесплатно или OpenAI
+Функции сами выбирают провайдера: есть секрет `GEMINI_API_KEY` → Gemini, иначе OpenAI.
 
-> Этот ключ **никому не отправляй**, в том числе в чат. Он хранится только в Supabase,
+**Вариант А — Gemini (бесплатный лимит, карта не нужна):**
+1. https://aistudio.google.com/apikey → войти Google-аккаунтом → **Create API key** → скопируй (`AIza...`).
+2. В Supabase: **Edge Functions** → **Secrets** → **Add new secret**: Name `GEMINI_API_KEY`, Value — ключ → **Save**.
+
+**Вариант Б — OpenAI (платно, ~$5 на тесты):**
+1. https://platform.openai.com/api-keys → **Create new secret key** (`sk-...`), пополнить Billing.
+2. Секрет `OPENAI_API_KEY` (секрет `GEMINI_API_KEY` при этом удалить или добавить `AI_PROVIDER=openai`).
+
+Необязательно: секрет `AI_MODEL` — своя модель (по умолчанию `gemini-flash-latest` / `gpt-4o`).
+
+> Ключ **никому не отправляй**, в том числе в чат. Он хранится только в Supabase,
 > и мобильное приложение его не видит — все запросы к ИИ идут через функции на сервере.
 
 ## Шаг 5. ИИ-функции (3 штуки)
